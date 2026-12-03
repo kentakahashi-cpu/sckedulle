@@ -1,0 +1,597 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>時間管理アドベンチャー</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --navy:#172b48;--blue:#397bc7;--teal:#20b7a7;
+ --gold:#f4bd4e;--red:#ed7777;--bg:#eef3f9;
+ --ink:#263950;--muted:#788ba1;
+}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Noto Sans JP","Meiryo",sans-serif;
+ -webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+header{
+ background:linear-gradient(120deg,#192f50,#347e99);
+ color:white;padding:13px 20px;display:flex;
+ align-items:center;justify-content:space-between;gap:10px;
+}
+header h1{font-size:23px;margin:0}
+header small{color:#cceaf6}
+#clock{font-size:21px;font-weight:900;color:#ffe18a}
+.wrap{max-width:1200px;margin:auto;padding:14px}
+.screen{display:none}
+.screen.active{display:block}
+.panel{background:white;border-radius:17px;padding:17px;
+ box-shadow:0 3px 12px #19365512;margin-bottom:13px}
+.center{text-align:center}
+.hero{
+ background:linear-gradient(135deg,#24476b,#268e91);
+ color:white;border-radius:20px;padding:28px 15px;
+ text-align:center;margin-bottom:15px
+}
+.hero .symbol{font-size:65px}
+.hero h2{font-size:30px;margin:5px}
+.hero p{color:#d6f3f2}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);
+ gap:12px;max-width:760px;margin:18px auto}
+.level{
+ border:3px solid #e2e9f0;background:white;border-radius:15px;
+ padding:16px 7px;min-height:120px;color:var(--ink)
+}
+.level.active{border-color:var(--teal);background:#e9fbf7}
+.level .ico{font-size:32px}
+.level b{display:block;font-size:19px;margin:6px}
+.level small{color:var(--muted)}
+.primary{
+ background:var(--teal);color:white;border:0;border-radius:12px;
+ padding:15px 28px;font-weight:900;font-size:18px;
+ box-shadow:0 4px 0 #13857e
+}
+.secondary{background:#e9eff5;color:#4d627a;border:0;
+ border-radius:11px;padding:12px 17px;font-weight:bold}
+.goldbtn{background:#fff0c9;color:#89631a;border:0;
+ border-radius:11px;padding:12px 17px;font-weight:bold}
+.help{
+ background:#f0f6fc;border-radius:12px;padding:14px;
+ max-width:750px;margin:20px auto;text-align:left;
+ line-height:1.9;font-size:14px
+}
+.topstats{display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+ justify-content:space-between;margin-bottom:12px}
+.stat{background:white;border-radius:11px;padding:9px 14px;
+ font-size:13px;font-weight:bold;box-shadow:0 2px 7px #172b4810}
+.stat strong{font-size:19px;color:var(--blue);margin-left:5px}
+.bar{height:9px;background:#dce5ee;border-radius:10px;overflow:hidden}
+.bar>div{height:100%;background:var(--teal);transition:.3s}
+.mission-head{
+ background:linear-gradient(110deg,#fff,#e9f5ff);
+ border-left:6px solid var(--blue)
+}
+.mission-head .tag{font-size:12px;font-weight:900;color:var(--blue)}
+.mission-head h2{font-size:23px;margin:7px 0}
+.mission-head p{line-height:1.8;margin:0;color:#5e7086}
+.question{
+ font-size:20px;font-weight:900;line-height:1.7;margin:0 0 15px
+}
+.sub{color:var(--muted);font-size:13px;line-height:1.7}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.choice{
+ background:#f7f9fc;border:2px solid #dce5ed;border-radius:13px;
+ padding:17px 12px;text-align:left;font-weight:bold;
+ min-height:65px;color:var(--ink);font-size:16px
+}
+.choice:active{transform:scale(.98)}
+.choice.selected{border:3px solid var(--gold);background:#fff8e4}
+.choice.correct{border:3px solid #39b88b;background:#e7f9f1}
+.choice.wrong{border:3px solid var(--red);background:#fff0ef}
+.taskcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.task{
+ background:#f3f7fb;border:2px solid #dce5ed;border-radius:12px;
+ padding:12px 5px;min-height:92px;text-align:center;
+ color:var(--ink);font-weight:bold
+}
+.task .emoji{font-size:29px;display:block}
+.task small{display:block;color:var(--muted);margin-top:4px}
+.task.selected{border:3px solid var(--gold);background:#fff7df}
+.task.used{opacity:.32}
+.schedule{display:flex;flex-direction:column;gap:7px}
+.slot{
+ display:flex;align-items:center;gap:10px;padding:9px;
+ background:#f8fafc;border:2px dashed #cbd8e5;
+ border-radius:11px;min-height:65px
+}
+.slot.filled{border-style:solid;border-color:#8dcfc3;background:#effbf7}
+.slot .num{background:#e3ebf3;border-radius:50%;width:27px;height:27px;
+ display:grid;place-items:center;font-size:12px;font-weight:bold}
+.slot .time{width:92px;color:#477ba9;font-size:12px;font-weight:bold}
+.slot .content{flex:1;font-weight:bold;font-size:14px}
+.slot button{border:0;background:#e7edf3;border-radius:7px;
+ padding:7px 11px;color:#61748a}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.actions button{flex:1;min-width:110px}
+.feedback{display:none;padding:15px;border-radius:12px;
+ margin-top:13px;line-height:1.8;font-weight:bold}
+.feedback.good{display:block;background:#e5f8ee;color:#176b4b}
+.feedback.bad{display:block;background:#fff0ef;color:#a54141}
+.feedback.info{display:block;background:#fff6dc;color:#866018}
+.mission-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+.mission-dot{border:0;border-radius:10px;background:#dfe7ef;
+ color:#64768b;padding:10px 13px;font-weight:bold}
+.mission-dot.active{background:#244a6c;color:white}
+.mission-dot.done{background:#d6f3e6;color:#187451}
+#result{display:none;text-align:center;background:#e7f8f1;
+ border:2px solid #8bd6b5;border-radius:15px;padding:18px;margin-top:15px}
+#result h3{font-size:24px;color:#188264;margin:0}
+#result .points{font-size:40px;font-weight:900;color:#d49a27}
+.timerbox{background:#f0f5fa;border-radius:12px;padding:12px;
+ display:flex;align-items:center;justify-content:space-between;gap:10px}
+.timerbox strong{font-size:22px;color:var(--blue)}
+.timerbox button{border:0;background:#dce8f4;padding:9px 13px;
+ border-radius:8px;color:#45617e;font-weight:bold}
+#final{background:linear-gradient(140deg,#193b60,#238b88);
+ color:white;text-align:center;border-radius:20px;padding:35px 15px}
+#final .trophy{font-size:75px}
+#final h2{font-size:30px}
+#final .points{font-size:52px;color:#ffdc7d;font-weight:900}
+@media(max-width:720px){
+ .wrap{padding:9px}
+ header h1{font-size:17px}
+ .panel{padding:13px}
+ .choices{grid-template-columns:1fr}
+ .taskcards{grid-template-columns:repeat(2,1fr)}
+ .slot .time{width:83px}
+ .hero h2{font-size:24px}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>⏰ 時間管理アドベンチャー</h1>
+ <small>TIME MANAGEMENT QUEST</small>
+ <div id="clock">30:00</div>
+</header>
+<div class="wrap">
+
+<!-- スタート -->
+<section id="home" class="screen active">
+ <div class="hero">
+  <div class="symbol">🗓️</div>
+  <h2>時間の達人になろう！</h2>
+  <p>考える・選ぶ・計画する。5つのミッションに挑戦！</p>
+ </div>
+ <div class="panel center">
+  <h2>難易度を選択しよう</h2>
+  <div class="levels">
+   <button class="level active" onclick="setLevel('easy',this)">
+    <span class="ico">🌱</span><b>かんたん</b>
+    <small>基本・順番・時間</small>
+   </button>
+   <button class="level" onclick="setLevel('normal',this)">
+    <span class="ico">⭐</span><b>ふつう</b>
+    <small>判断・優先順位</small>
+   </button>
+   <button class="level" onclick="setLevel('hard',this)">
+    <span class="ico">🔥</span><b>むずかしい</b>
+    <small>応用・複数条件</small>
+   </button>
+  </div>
+  <button class="primary" onclick="start()">冒険スタート！ ▶</button>
+  <div class="help">
+   <b>🎮 5つのミッション</b><br>
+   ① スケジュールパズル<br>
+   ② 時間計算チャレンジ<br>
+   ③ 優先順位を決めろ！<br>
+   ④ 緊急！予定変更！<br>
+   ⑤ 最強の1日を計画せよ！<br><br>
+   <b>⭐ クリアのコツ</b><br>
+   ヒントをよく読んで、あわてず考えよう。間違えても何度でも挑戦できるよ！
+  </div>
+ </div>
+</section>
+
+<!-- ゲーム -->
+<section id="game" class="screen">
+ <div class="topstats">
+  <button class="secondary" onclick="backHome()">← メニュー</button>
+  <div class="stat">MISSION <strong id="missionNo">1/5</strong></div>
+  <div class="stat">⭐ POINT <strong id="score">0</strong></div>
+  <div class="stat">🔥 COMBO <strong id="combo">0</strong></div>
+ </div>
+ <div class="bar"><div id="progress" style="width:0%"></div></div>
+ <div class="mission-nav" id="nav"></div>
+ <div class="panel mission-head">
+  <div class="tag" id="missionTag">MISSION 01</div>
+  <h2 id="missionTitle"></h2>
+  <p id="missionDesc"></p>
+ </div>
+ <div class="panel">
+  <div class="sub" id="roundLabel">CHALLENGE 1</div>
+  <p class="question" id="question"></p>
+  <div id="work"></div>
+  <div class="actions">
+   <button class="goldbtn" onclick="showHelp()">💡 ヒント</button>
+   <button class="primary" onclick="submit()">答え合わせ！</button>
+  </div>
+  <div id="feedback" class="feedback"></div>
+ </div>
+ <div id="result">
+  <h3>🎉 ミッションクリア！</h3>
+  <p id="resultText"></p>
+  <div class="points" id="earned">+100</div>
+  <p>POINT GET!</p>
+  <button class="primary" onclick="continueMission()">次へ進む ➜</button>
+ </div>
+ <div class="panel timerbox">
+  <div>⏳ トレーニング時間 <strong id="elapsed">00:00</strong></div>
+  <button onclick="toggleTimer()" id="pauseBtn">一時停止</button>
+ </div>
+</section>
+
+<!-- エンディング -->
+<section id="ending" class="screen">
+ <div id="final" class="panel">
+  <div class="trophy">🏆</div>
+  <h2>TIME MASTER COMPLETE!</h2>
+  <p>5つのミッションをすべて攻略した！</p>
+  <div class="points" id="finalPoints">0 POINT</div>
+  <h3 id="rank"></h3>
+  <p id="finalComment"></p>
+  <button class="primary" onclick="backHome()">もう一度挑戦する</button>
+ </div>
+ <div class="panel">
+  <h2>📊 チャレンジ記録</h2>
+  <div id="records"></div>
+ </div>
+</section>
+</div>
+
+<script>
+const missions=[
+{
+title:"スケジュールパズル",desc:"予定を正しい順番に並べて、今日の時間割を完成させよう！",
+type:"order",
+help:"最初にすることと、最後にすることを探そう。ヒントの条件を順番につなげてみよう。",
+questions:[
+{q:"15時からの放課後。予定を正しい順番に並べよう！",
+tasks:[["🍪","おやつ",30],["📚","宿題",45],["🎮","ゲーム",30],["🛁","お風呂",30],["🍚","夕食",30]],
+answer:[0,1,2,3,4],
+clues:["最初はおやつ。","宿題はおやつの直後。","ゲームは宿題のあと。","お風呂はゲームのあと。","最後は夕食。"]},
+{q:"休日の午前中。正しい順番に並べよう！",
+tasks:[["⚽","運動",30],["🥣","朝食",30],["🧹","掃除",30],["📖","読書",30],["📝","自主学習",30]],
+answer:[1,2,4,3,0],
+clues:["朝食が最初。","掃除は朝食の直後。","自主学習は掃除のあと。","読書は自主学習のあと。","運動は最後。"]}
+]
+},
+{
+title:"時間計算チャレンジ",desc:"時計を読み、終わる時間や必要な時間を計算しよう！",
+type:"quiz",
+help:"終了時刻＝開始時刻＋かかった時間。60分で1時間になることに注意！",
+questions:[
+{q:"16時20分に宿題を始めました。45分かかると、終わる時刻は？",
+options:["16時55分","17時05分","17時15分","17時25分"],a:1,
+explain:"16:20＋40分＝17:00。さらに5分で17:05！"},
+{q:"17時10分から18時まで自由時間です。何分間ある？",
+options:["40分","45分","50分","60分"],a:2,
+explain:"17:10から18:00までは50分！"},
+{q:"動画を3本見ます。1本12分で、間に5分の休憩を1回入れます。全部で何分？",
+options:["36分","41分","46分","51分"],a:1,
+explain:"12分×3本＋5分＝41分！"},
+{q:"18時30分に夕食。準備に20分、片付けに15分かかります。準備を始める時刻は？",
+options:["17時45分","17時55分","18時00分","18時10分"],a:1,
+explain:"夕食前の準備20分。18:30－20分＝18:10。※片付けは食後なので計算に含めないよ。"}
+]
+},
+{
+title:"優先順位を決めろ！",desc:"何を先にするべき？時間・重要度・期限を考えて判断しよう！",
+type:"quiz",
+help:"期限が近いこと、約束したこと、準備に時間が必要なことに注目しよう。",
+questions:[
+{q:"明日提出する宿題がまだ終わっていません。友達からゲームに誘われました。どうする？",
+options:["ゲームを先にして、あとで考える","宿題を終わらせてからゲームをする","宿題を忘れてゲームをする","朝早く起きればいいので何もしない"],a:1,
+explain:"期限のある宿題を先に済ませると安心！"},
+{q:"明日の遠足の準備をしていません。今は前日の夜です。最もよい行動は？",
+options:["朝起きてから準備する","持ち物を確認して今のうちに準備する","友達の準備が終わるのを待つ","必要な物を考えずに寝る"],a:1,
+explain:"忘れ物を防ぐため、前日に確認・準備することが大切！"},
+{q:"次の予定があります。最も優先して確認したいのは？",
+options:["いつか読みたい本","明日が締め切りの提出物","来月の自由時間","いつでもできるゲーム"],a:1,
+explain:"締め切りが近い提出物は優先度が高い！"},
+{q:"宿題に1時間、入浴に20分、自由時間に40分必要です。あと1時間しかありません。どうする？",
+options:["自由時間を優先する","全部を無理に詰め込む","必要なことを整理し、自由時間を調整する","何もせずに時間が過ぎるのを待つ"],a:2,
+explain:"必要な活動を優先し、自由時間を現実的に調整することが大切！"}
+]
+},
+{
+title:"緊急！予定変更！",desc:"突然のトラブル発生！予定を見直して、最善の行動を選ぼう！",
+type:"quiz",
+help:"予定が変わったときは、①何が変わった？②何が必要？③どこを変更する？の順番で考えよう。",
+questions:[
+{q:"公園に行く予定でしたが、急に雨が降ってきました。どうする？",
+options:["雨でも予定通り公園へ行く","安全を確認して室内活動に変更する","何もせずに待ち続ける","予定をすべてあきらめる"],a:1,
+explain:"天気や安全に合わせて、別の活動に変更しよう！"},
+{q:"宿題に予定より30分多くかかりました。次の予定はどうする？",
+options:["すべての予定をそのまま後ろにずらす","大切な予定を確認し、自由時間などを調整する","宿題を途中で投げ出す","何も考えずに遊ぶ"],a:1,
+explain:"優先順位を考えて、変更できる予定を調整しよう！"},
+{q:"出発まであと20分。でも持ち物の準備が終わっていません。どうする？",
+options:["ゲームを始める","必要な持ち物を優先して確認する","忘れ物があっても気にしない","出発時刻を勝手に変える"],a:1,
+explain:"必要な物を優先して確認。時間が足りなければ周りの人に相談しよう！"},
+{q:"友達との約束の時間に間に合わないことが分かりました。どうする？",
+options:["何も連絡しない","理由と到着予定時刻を伝える","黙って約束をやめる","遅れても説明しない"],a:1,
+explain:"予定変更は早めの連絡・相談が大切！"}
+]
+},
+{
+title:"最強の1日を計画せよ！",desc:"最終試験！限られた時間で、勉強・休憩・遊びを上手に組み合わせよう！",
+type:"final",
+help:"出発時刻や締め切りを守りながら、活動時間と休憩時間を考えよう。",
+questions:[
+{q:"午前8時から12時までの計画を作ろう。全部で4時間。正しい順番は？",
+tasks:[["🥣","朝食",30],["📚","勉強",60],["☕","休憩",30],["⚽","運動",60],["🎒","準備",60]],
+answer:[0,1,2,3,4],
+clues:["朝食が最初。","勉強は朝食のあと。","休憩は勉強のあと。","運動は休憩のあと。","最後に準備。"]},
+{q:"勉強60分、休憩15分、読書30分、運動45分。合計何分必要？",
+options:["120分","135分","150分","165分"],a:2,
+explain:"60＋15＋30＋45＝150分。つまり2時間30分！"},
+{q:"予定を立てるとき、最もよい考え方はどれ？",
+options:["好きなことだけを予定にする","すべての予定をぎりぎりまで詰める","大切な予定を先に入れ、余裕と休憩も確保する","予定は立てずにその場で決める"],a:2,
+explain:"予定には余裕も必要。休憩や予備時間も考えよう！"}
+]
+}
+];
+
+let level="easy",mi=0,qi=0,score=0,combo=0;
+let selected=null,placed=[],done=false,helpUsed=false;
+let records=[],started=0,elapsed=0,paused=false,timer=null;
+let answers=[];
+const $=id=>document.getElementById(id);
+const current=()=>missions[mi];
+const question=()=>current().questions[qi];
+
+function setLevel(v,b){
+ level=v;
+ document.querySelectorAll(".level").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");
+}
+function start(){
+ $("home").classList.remove("active");
+ $("game").classList.add("active");
+ mi=0;qi=0;score=0;combo=0;records=[];
+ started=Date.now();elapsed=0;paused=false;
+ if(timer)clearInterval(timer);
+ timer=setInterval(tick,1000);
+ renderMission();
+}
+function tick(){
+ if(paused)return;
+ elapsed++;
+ $("elapsed").textContent=fmtTime(elapsed);
+ if(elapsed>=1800){
+  paused=true;
+  $("pauseBtn").textContent="再開";
+  $("feedback").className="feedback info";
+  $("feedback").style.display="block";
+  $("feedback").textContent="⏰ 30分が経過したよ！今の問題を終えたら、ふりかえりをしよう。";
+ }
+}
+function fmtTime(n){
+ return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+}
+function toggleTimer(){
+ paused=!paused;
+ $("pauseBtn").textContent=paused?"再開":"一時停止";
+}
+function backHome(){
+ if(timer)clearInterval(timer);
+ $("game").classList.remove("active");
+ $("ending").classList.remove("active");
+ $("home").classList.add("active");
+}
+function renderMission(){
+ const m=current();
+ $("missionNo").textContent=(mi+1)+"/5";
+ $("score").textContent=score;
+ $("combo").textContent=combo;
+ $("progress").style.width=(mi/5*100)+"%";
+ $("missionTag").textContent="MISSION "+String(mi+1).padStart(2,"0");
+ $("missionTitle").textContent=m.title;
+ $("missionDesc").textContent=m.desc;
+ $("nav").innerHTML=missions.map((x,i)=>
+ `<button class="mission-dot ${i===mi?"active":i<mi?"done":""}">${i<mi?"✓":i+1}</button>`).join("");
+ qi=0;renderQuestion();
+}
+function renderQuestion(){
+ const q=question(),m=current();
+ done=false;selected=null;placed=[];
+ helpUsed=false;
+ $("roundLabel").textContent="CHALLENGE "+(qi+1)+" / "+m.questions.length;
+ $("question").textContent=q.q;
+ $("feedback").style.display="none";
+ $("result").style.display="none";
+ $("work").innerHTML="";
+ if(m.type==="order"||m.type==="final"&&q.tasks){
+  renderOrder(q);
+ }else{
+  renderChoices(q);
+ }
+}
+function renderChoices(q){
+ const box=document.createElement("div");
+ box.className="choices";
+ q.options.forEach((v,i)=>{
+  const b=document.createElement("button");
+  b.className="choice";
+  b.textContent=["A","B","C","D"][i]+"　"+v;
+  b.onclick=()=>{
+   if(done)return;
+   selected=i;
+   [...box.children].forEach((c,j)=>c.classList.toggle("selected",j===i));
+  };
+  box.appendChild(b);
+ });
+ $("work").appendChild(box);
+}
+function renderOrder(q){
+ const clues=document.createElement("div");
+ clues.style.cssText="background:#fff7e3;padding:12px;border-radius:11px;margin-bottom:13px;line-height:1.8;font-size:14px";
+ clues.innerHTML="<b>🔍 条件を確認！</b><br>"+q.clues.map(x=>"・"+x).join("<br>");
+ $("work").appendChild(clues);
+ const title=document.createElement("p");
+ title.className="sub";
+ title.textContent="① 予定カードをタップ → ② 下の時間枠をタップ";
+ $("work").appendChild(title);
+ const cards=document.createElement("div");
+ cards.className="taskcards";
+ q.tasks.forEach((t,i)=>{
+  const b=document.createElement("button");
+  b.className="task";
+  b.innerHTML=`<span class="emoji">${t[0]}</span>${t[1]}<small>${t[2]}分</small>`;
+  b.onclick=()=>{
+   if(done||placed.includes(i))return;
+   selected=i;renderOrderCards(q);
+  };
+  cards.appendChild(b);
+ });
+ cards.id="cards";
+ $("work").appendChild(cards);
+ const sub=document.createElement("h3");
+ sub.textContent="🗓️ あなたのスケジュール";
+ sub.style.marginTop="20px";
+ $("work").appendChild(sub);
+ const slots=document.createElement("div");
+ slots.className="schedule";slots.id="slots";
+ q.tasks.forEach((t,i)=>{
+  const b=document.createElement("button");
+  b.className="slot";
+  b.innerHTML=`<span class="num">${i+1}</span><span class="content">ここに予定を入れよう</span>`;
+  b.onclick=()=>{
+   if(done)return;
+   if(selected===null){
+    if(placed[i]!==undefined&&placed[i]!==null){
+     selected=placed[i];placed[i]=null;renderOrderSlots(q);renderOrderCards(q);
+    }
+    return;
+   }
+   const old=placed[i];
+   const exist=placed.indexOf(selected);
+   if(exist!==-1)placed[exist]=null;
+   if(old!==undefined&&old!==null){
+    if(exist!==-1)placed[exist]=old;
+   }
+   placed[i]=selected;selected=null;
+   renderOrderSlots(q);renderOrderCards(q);
+  };
+  slots.appendChild(b);
+ });
+ $("work").appendChild(slots);
+ renderOrderCards(q);renderOrderSlots(q);
+}
+function renderOrderCards(q){
+ const box=$("cards");if(!box)return;
+ [...box.children].forEach((b,i)=>{
+  b.className="task"+(placed.includes(i)?" used":"")+(selected===i?" selected":"");
+  b.disabled=placed.includes(i)||done;
+ });
+}
+function renderOrderSlots(q){
+ const box=$("slots");if(!box)return;
+ [...box.children].forEach((b,i)=>{
+  const id=placed[i];
+  b.className="slot"+(id!==undefined&&id!==null?" filled":"");
+  b.innerHTML=`<span class="num">${i+1}</span>
+   <span class="content">${id===undefined||id===null?"ここに予定を入れよう":q.tasks[id][0]+" "+q.tasks[id][1]+"（"+q.tasks[id][2]+"分）"}</span>
+   <span style="color:#8aa0b3">${id!==undefined&&id!==null?"✓":""}</span>`;
+ });
+}
+function showHelp(){
+ helpUsed=true;
+ const m=current();
+ $("feedback").className="feedback info";
+ $("feedback").style.display="block";
+ $("feedback").textContent="💡 "+m.help;
+}
+function submit(){
+ if(done)return;
+ const q=question();
+ let correct=false;
+ if(q.tasks){
+  if(placed.length!==q.tasks.length||placed.some(x=>x===undefined||x===null)){
+   feedback("bad","⚠️ まだ空いている時間枠があるよ。すべての予定を入れよう！");
+   return;
+  }
+  correct=placed.every((v,i)=>v===q.answer[i]);
+ }else{
+  if(selected===null){
+   feedback("bad","答えを1つ選んでね！");
+   return;
+  }
+  correct=selected===q.a;
+ }
+ if(correct){
+  done=true;combo++;
+  const base=100+(combo>=2?20:0)+(combo>=3?30:0);
+  const pts=Math.max(40,base-(helpUsed?30:0));
+  score+=pts;
+  answers.push(true);
+  feedback("good","🎉 正解！ "+(q.explain||"条件を正しく読み取れたね！"));
+  $("earned").textContent="+"+pts;
+  $("resultText").textContent=combo>=3?"🔥 連続正解ボーナス！すばらしい！":"よく考えられたね！";
+  $("result").style.display="block";
+  if(q.options){
+   document.querySelectorAll(".choice").forEach((b,i)=>{
+    if(i===q.a)b.classList.add("correct");
+   });
+  }
+ }else{
+  combo=0;
+  answers.push(false);
+  feedback("bad","❌ おしい！もう一度考えてみよう。ヒントや条件を読み直してね！");
+  $("combo").textContent=combo;
+  if(q.options){
+   document.querySelectorAll(".choice").forEach((b,i)=>{
+    if(i===selected)b.classList.add("wrong");
+   });
+  }
+ }
+ $("score").textContent=score;
+ $("combo").textContent=combo;
+}
+function feedback(type,text){
+ $("feedback").className="feedback "+type;
+ $("feedback").style.display="block";
+ $("feedback").textContent=text;
+}
+function continueMission(){
+ $("result").style.display="none";
+ if(qi<current().questions.length-1){
+  qi++;renderQuestion();
+ }else{
+  records.push({name:current().title,score:score});
+  mi++;
+  if(mi>=5){finish();return}
+  renderMission();
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
+}
+function finish(){
+ clearInterval(timer);
+ $("game").classList.remove("active");
+ $("ending").classList.add("active");
+ $("finalPoints").textContent=score+" POINT";
+ const rank=score>=1600?"🏆 Sランク：時間管理の達人！":
+ score>=1100?"🥇 Aランク：スケジュールマスター！":
+ score>=700?"🥈 Bランク：時間管理の名人！":"🥉 Cランク：時間管理チャレンジャー！";
+ $("rank").textContent=rank;
+ $("finalComment").textContent="最後までよく頑張ったね！";
+ $("progress").style.width="100%";
+ $("records").innerHTML=records.map((r,i)=>
+ `<p>${i+1}. ${r.name}　✓ クリア</p>`).join("")+
+ `<p><b>取り組み時間：</b>${fmtTime(elapsed)}</p>`;
+}
+</script>
+</body>
+</html>
